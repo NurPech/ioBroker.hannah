@@ -14,6 +14,7 @@ import type { AdminConnection } from '@iobroker/gui-components';
 import FlashDialog from './FlashDialog';
 import NvsDialog from './NvsDialog';
 import ReflashDialog from './ReflashDialog';
+import { decryptNative } from '../secrets';
 import type { SatelliteDefaults } from './settings';
 
 interface IoBrokerObject {
@@ -91,9 +92,17 @@ const SatelliteManager: React.FC<Props> = ({ socket }) => {
     const adapterNamespace = 'hannah.0';
 
     useEffect(() => {
-        void (socket as any).getObject('system.adapter.hannah.0').then((obj: any) => {
+        // The instance object holds the encryptedNative fields as stored, like the settings page
+        // (a GenericApp) this tab has to decrypt them with the secret of the system itself.
+        void Promise.all([
+            (socket as any).getObject('system.adapter.hannah.0'),
+            (socket as any).getObject('system.config').catch(() => null),
+        ]).then(([obj, systemConfig]: [any, any]) => {
             if (obj?.native) {
-                const n = obj.native;
+                const n = decryptNative(obj.native, obj.encryptedNative, systemConfig?.native?.secret) as Record<
+                    string,
+                    any
+                >;
                 setSatelliteDefaults({
                     wifiSsid: n.satWifiSsid,
                     wifiPass: n.satWifiPass,
