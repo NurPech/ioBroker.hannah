@@ -63,6 +63,29 @@ export class ResidentsWatcher {
         this.instance = instance;
     }
 
+    /**
+     * The residents adapter is optional. Returns a watcher only if the configured instance
+     * exists, otherwise null — Hannah Core then handles presence on its own.
+     *
+     * @param adapter - ioBroker adapter instance
+     * @param send - Function to send messages to Hannah Core
+     * @param instance - Configured residents adapter instance number, may be empty
+     */
+    static async create(
+        adapter: utils.AdapterInstance,
+        send: AgentMessageSender,
+        instance: string,
+    ): Promise<ResidentsWatcher | null> {
+        if (!instance) {
+            return null;
+        }
+        if (!(await adapter.getForeignObjectAsync(`system.adapter.residents.${instance}`))) {
+            adapter.log.info(`[residents] residents.${instance} is not installed, no presence coupling`);
+            return null;
+        }
+        return new ResidentsWatcher(adapter, send, instance);
+    }
+
     /** Subscribe to all presence states under residents.<instance>.*.*.presence.state */
     async subscribe(): Promise<void> {
         const pattern = `residents.${this.instance}.*.*.presence.state`;

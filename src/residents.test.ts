@@ -21,6 +21,24 @@ describe('ResidentsWatcher', () => {
         return new ResidentsWatcher(adapterInstance, sinon.stub(), '0');
     }
 
+    describe('create', () => {
+        it('returns a watcher if the configured instance exists', async () => {
+            database.publishObject({ _id: 'system.adapter.residents.0', type: 'instance' });
+
+            const watcher = await ResidentsWatcher.create(adapterInstance, sinon.stub(), '0');
+
+            expect(watcher).to.be.instanceOf(ResidentsWatcher);
+        });
+
+        it('returns null if the configured instance does not exist', async () => {
+            expect(await ResidentsWatcher.create(adapterInstance, sinon.stub(), '0')).to.equal(null);
+        });
+
+        it('returns null without a configured instance', async () => {
+            expect(await ResidentsWatcher.create(adapterInstance, sinon.stub(), '')).to.equal(null);
+        });
+    });
+
     /**
      * hannah-proto#7 — an action (AWAY/HOME/ASLEEP/AWAKE) writes only the single
      * presence.{away,home,night} flag it names, letting the residents adapter's own

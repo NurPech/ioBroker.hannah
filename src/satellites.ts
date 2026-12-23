@@ -534,6 +534,17 @@ export class SatelliteWatcher {
                     def: false,
                 },
             ],
+            [
+                'unreachable',
+                {
+                    name: 'No satellite online',
+                    type: 'boolean',
+                    role: 'indicator.maintenance.unreach',
+                    read: true,
+                    write: false,
+                    def: true,
+                },
+            ],
             ['dnd', { name: 'Do not disturb', type: 'boolean', role: 'switch', read: true, write: true, def: false }],
             // Broadcast-Convenience (hannah#56/#156): fächert beim Schreiben auf alle
             // Satelliten im Raum auf (siehe onStateChange) — im Gegensatz zu speaking/
@@ -572,6 +583,19 @@ export class SatelliteWatcher {
                 read: true,
                 write: false,
                 def: false,
+            },
+            native: {},
+        });
+        // typedetector only knows indicator.maintenance.unreach, `online` stays for existing scripts and vis
+        await this.adapter.setObjectNotExistsAsync(`${base}.unreachable`, {
+            type: 'state',
+            common: {
+                name: 'Satellite unreachable',
+                type: 'boolean',
+                role: 'indicator.maintenance.unreach',
+                read: true,
+                write: false,
+                def: true,
             },
             native: {},
         });
@@ -823,10 +847,9 @@ export class SatelliteWatcher {
         if (!room) {
             return;
         }
-        await this.adapter.setState(`satellites.rooms.${roomPathKey(room)}.${sanitizeId(objectKey)}.online`, {
-            val: online,
-            ack: true,
-        });
+        const base = `satellites.rooms.${roomPathKey(room)}.${sanitizeId(objectKey)}`;
+        await this.adapter.setState(`${base}.online`, { val: online, ack: true });
+        await this.adapter.setState(`${base}.unreachable`, { val: !online, ack: true });
     }
 
     private async _updateAnyOnline(room: string): Promise<void> {
@@ -835,5 +858,9 @@ export class SatelliteWatcher {
         const states = await this.adapter.getForeignStatesAsync(pattern);
         const anyOnline = Object.values(states).some(s => s?.val === true);
         await this.adapter.setState(`satellites.rooms.${roomPathKey(room)}.anyOnline`, { val: anyOnline, ack: true });
+        await this.adapter.setState(`satellites.rooms.${roomPathKey(room)}.unreachable`, {
+            val: !anyOnline,
+            ack: true,
+        });
     }
 }
