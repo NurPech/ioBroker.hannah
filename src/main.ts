@@ -119,7 +119,7 @@ class Hannah extends utils.Adapter {
                 sendWithAck: msg => this.grpc?.sendLegacyWithAck(msg) ?? Promise.resolve({ kind: 'disconnected' }),
             },
         );
-        this.residents = cfg.residentsInstance ? new ResidentsWatcher(this, send, cfg.residentsInstance) : null;
+        this.residents = await ResidentsWatcher.create(this, send, cfg.residentsInstance);
         this.weather = createWeatherSource(this, send, {
             adapterType: cfg.weatherAdapterType || '',
             instance: cfg.weatherInstance || '0',
