@@ -133,9 +133,11 @@ The adapter expects `HannahService.AgentConnect` to be available on the configur
 <!--
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
+-->
+### **WORK IN PROGRESS**
 - Added: every satellite and every room has a state `unreachable` with the role `indicator.maintenance.unreach`, the inverse of `online` or `anyOnline`, so that visualisations and `iot` detect the status. `online` and `anyOnline` stay as they are.
 - Changed: the Residents adapter is no longer required. If the configured instance exists, presence coupling works as before. Without it the adapter runs without presence coupling and linking of Hannah users to residents, Hannah Core then handles presence on its own (needs a Core version that supports this).
--->
+
 ### 1.10.1 (2026-11-29)
 - Fixed: the NVS dialog and the flash dialog of the Satellite Manager showed the encrypted values for the WiFi password, the MQTT password and the OTA, asset and NVS tokens instead of the plain text. Writing them as they were put the encrypted string on the satellite: it did not join the WiFi and the asset server answered 401. The Satellite Manager now decrypts the Satellite Defaults like the settings page does. Values that were entered before the fields were encrypted still work.
 
