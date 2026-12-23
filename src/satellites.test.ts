@@ -219,6 +219,30 @@ describe('SatelliteWatcher', () => {
         );
     });
 
+    describe('unreachable', () => {
+        it('is the inverse of online and anyOnline', async () => {
+            const watcher = new SatelliteWatcher(adapterInstance, sinon.stub(), () => null);
+            const getStates = sinon.stub().resolves({ sat: { val: true } });
+            (adapter as unknown as PatchedAdapter).getForeignStatesAsync = getStates;
+            const sat = 'hannah.0.satellites.rooms.kueche.e072a1d01adc';
+            const room = 'hannah.0.satellites.rooms.kueche';
+
+            await watcher.handleSatelliteUpdate('e072a1d01adc', 'kueche', '10.0.0.5:5005', true);
+
+            expect((await adapter.getObjectAsync(`${sat}.unreachable`))?.common.role).to.equal(
+                'indicator.maintenance.unreach',
+            );
+            expect(database.getState(`${sat}.unreachable`)).to.include({ val: false, ack: true });
+            expect(database.getState(`${room}.unreachable`)).to.include({ val: false, ack: true });
+
+            getStates.resolves({ sat: { val: false } });
+            await watcher.handleSatelliteUpdate('e072a1d01adc', 'kueche', '', false);
+
+            expect(database.getState(`${sat}.unreachable`)).to.include({ val: true, ack: true });
+            expect(database.getState(`${room}.unreachable`)).to.include({ val: true, ack: true });
+        });
+    });
+
     describe('led_brightness', () => {
         const ledId = 'hannah.0.satellites.rooms.kueche.e072a1d01adc.led_brightness';
 

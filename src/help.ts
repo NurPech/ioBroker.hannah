@@ -62,10 +62,10 @@ States (hannah.0.*), written with ack false:
 - textCommand: Hannah handles the text like a spoken command (and switches devices for it); textAnswer: her answer.
 - satellites.rooms.<room>.<satellite>.*: announcement (a text to speak), announcementSsml (SSML),
   announcementRephrase (a text the language model rewords first), volume (0-100), mute (the microphone), dnd (do
-  not disturb), led_brightness (0-100), restart and update_now (true); read-only: online, owner, firmware_version,
-  update_available.
+  not disturb), led_brightness (0-100), restart and update_now (true); read-only: online, unreachable, owner,
+  firmware_version, update_available.
 - satellites.rooms.<room>.* and satellites.rooms.all.*: announcement, announcementSsml, announcementRephrase, dnd and
-  mute for every satellite in the room (all: everywhere); anyOnline (read-only).
+  mute for every satellite in the room (all: everywhere); anyOnline and unreachable (read-only).
 - info.connection: true while connected to Hannah Core.
 
 How to talk to the user:

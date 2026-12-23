@@ -133,6 +133,7 @@ The adapter expects `HannahService.AgentConnect` to be available on the configur
 <!--
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
+- Added: every satellite and every room has a state `unreachable` with the role `indicator.maintenance.unreach`, the inverse of `online` or `anyOnline`, so that visualisations and `iot` detect the status. `online` and `anyOnline` stay as they are.
 - Changed: the Residents adapter is no longer required. If the configured instance exists, presence coupling works as before. Without it the adapter runs without presence coupling and linking of Hannah users to residents, Hannah Core then handles presence on its own (needs a Core version that supports this).
 -->
 ### 1.10.1 (2026-11-29)
